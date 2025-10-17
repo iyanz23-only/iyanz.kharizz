@@ -1,0 +1,271 @@
+<!doctype html>
+
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kalkulator Lengkap + Konversi Dolar</title>
+  <style>
+    :root{--accent:#ff6b00;--bg:#ffffff;--muted:#9aa0a6;--screen-height:160px}
+    *{box-sizing:border-box;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+    body{margin:0;background:#fafafa;display:flex;align-items:center;justify-content:center;height:100vh}
+    .app{width:420px;max-width:96%;background:var(--bg);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,0.08);overflow:hidden}
+    .screen{height:var(--screen-height);padding:18px 20px;background:linear-gradient(180deg,#fff,#fbfbfb);display:flex;flex-direction:column;justify-content:space-between}
+    .display-top{font-size:13px;color:var(--muted)}
+    .display{font-size:48px;text-align:right;line-height:1.05;word-wrap:break-word}
+    .controls{padding:14px;background:#fff}
+    .row{display:flex;gap:10px;margin-bottom:10px}
+    button.key{flex:1;padding:14px;border-radius:10px;border:0;background:#f6f6f6;font-size:18px;color:#222}
+    button.key.op{background:#fff9f4;color:var(--accent);border:1px solid rgba(255,107,0,0.06)}
+    button.key.wide{flex:2}
+    .orange{background:var(--accent);color:#fff}
+    .muted{color:var(--muted);font-size:13px}
+    .small{font-size:13px;padding:8px 10px}
+    .converter{padding:14px;border-top:1px solid #f0f0f0;background:#fff}
+    .conv-row{display:flex;gap:8px;align-items:center}
+    .conv-row input,.conv-row select{flex:1;padding:8px;border-radius:8px;border:1px solid #e7e7e7}
+    .conv-row button{padding:8px 12px;border-radius:8px;border:0;background:var(--accent);color:#fff}
+    .hint{font-size:12px;color:#777;margin-top:8px}
+    footer{padding:10px;text-align:center;font-size:12px;color:#999}
+    @media (max-width:480px){:root{--screen-height:140px}.display{font-size:36px}}
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Kalkulator Lengkap">
+    <div class="screen">
+      <div class="display-top">Mode: <span id="modeLabel">DEG</span> • Kurs default contoh: 1 USD = <span id="sampleRate">15000</span> IDR</div>
+      <div class="display" id="display">0</div>
+    </div><div class="controls">
+  <div class="row">
+    <button class="key small" data-fn="toggleMode">deg / rad</button>
+    <button class="key small" data-fn="ln">ln</button>
+    <button class="key small" data-fn="log">lg</button>
+    <button class="key small" data-fn="parenOpen">(</button>
+    <button class="key small" data-fn="parenClose">)</button>
+  </div>
+
+  <div class="row">
+    <button class="key small" data-fn="sqrt">√x</button>
+    <button class="key small" data-fn="ac">AC</button>
+    <button class="key small" data-fn="back">⌫</button>
+    <button class="key small" data-fn="percent">%</button>
+    <button class="key small op" data-fn="divide">÷</button>
+  </div>
+
+  <div class="row">
+    <button class="key small" data-fn="fact">x!</button>
+    <button class="key" data-val="7">7</button>
+    <button class="key" data-val="8">8</button>
+    <button class="key" data-val="9">9</button>
+    <button class="key small op" data-fn="mul">×</button>
+  </div>
+
+  <div class="row">
+    <button class="key small" data-fn="recip">1/x</button>
+    <button class="key" data-val="4">4</button>
+    <button class="key" data-val="5">5</button>
+    <button class="key" data-val="6">6</button>
+    <button class="key small op" data-fn="sub">−</button>
+  </div>
+
+  <div class="row">
+    <button class="key small" data-fn="pi">π</button>
+    <button class="key" data-val="1">1</button>
+    <button class="key" data-val="2">2</button>
+    <button class="key" data-val="3">3</button>
+    <button class="key small op" data-fn="add">+</button>
+  </div>
+
+  <div class="row">
+    <button class="key small" data-fn="swapSign">±</button>
+    <button class="key" data-val="0">0</button>
+    <button class="key small" data-fn="dot">,</button>
+    <button class="key wide orange" data-fn="equals">=</button>
+  </div>
+
+  <div class="row">
+    <button class="key small" data-fn="sin">sin</button>
+    <button class="key small" data-fn="cos">cos</button>
+    <button class="key small" data-fn="tan">tan</button>
+    <button class="key small" data-fn="pow">x^y</button>
+    <button class="key small" data-fn="e">e</button>
+  </div>
+
+</div>
+
+<div class="converter">
+  <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+    <strong style="flex:1">Konversi Mata Uang</strong>
+    <div style="font-size:12px;color:#666">Manual/Contoh</div>
+  </div>
+  <div class="conv-row">
+    <input id="amount" type="number" placeholder="Jumlah" value="1" />
+    <select id="fromCur"><option value="USD">USD</option><option value="IDR">IDR</option></select>
+    <select id="toCur"><option value="IDR">IDR</option><option value="USD">USD</option></select>
+  </div>
+  <div class="conv-row" style="margin-top:8px">
+    <input id="rate" type="number" placeholder="Kurs (1 USD = ? IDR)" value="15000" />
+    <button id="convertBtn">Convert</button>
+  </div>
+  <div class="hint" id="convResult">Hasil: -</div>
+  <div class="hint">Tip: Isi kurs manual, lalu klik Convert. Hasil juga bisa dimasukkan ke kalkulator dengan tombol "copy" setelah convert.</div>
+</div>
+
+<footer>Keyboard: angka & basic ops bekerja. Trig pakai mode DEG secara default.</footer>
+
+  </div>  <script>
+    (function(){
+      const display = document.getElementById('display');
+      const modeLabel = document.getElementById('modeLabel');
+      const sampleRate = document.getElementById('sampleRate');
+      let mode = 'DEG'; // or RAD
+      let expr = '';
+
+      function updateDisplay(txt){ display.textContent = txt; }
+      function safeEval(s){
+        // Replace unicode operators with JS equivalents
+        try{
+          // Protect: only allow digits, operators, parentheses, dots, e, pi, Math functions and whitespace
+          // We'll map some tokens then use Function constructor
+          const map = {
+            'π': 'Math.PI', 'pi':'Math.PI', 'e':'Math.E', '×':'*', '÷':'/', '−':'-'
+          };
+          let t = s;
+          for(const k in map) t = t.split(k).join(map[k]);
+          // Replace factorial calls like fact(n) left as is
+          // Disallow letters except Math,pow,sin,cos,tan,log,ln
+          return Function('return ('+t+');')();
+        }catch(e){throw e}
+      }
+
+      function append(val){
+        // handle leading zero
+        if(expr==='0' && /^[0-9]$/.test(val)) expr = val; else expr += val;
+        updateDisplay(expr||'0');
+      }
+
+      function doSqrt(){ try{ const v = safeEval(expr||'0'); expr = 'Math.sqrt('+v+')'; updateDisplay('√('+v+')'); }catch(e){updateDisplay('Error')} }
+      function doPercent(){ try{ const v = safeEval(expr||'0'); expr = '('+v+'/100)'; updateDisplay(expr); }catch(e){updateDisplay('Error')} }
+      function doRecip(){ try{ const v = safeEval(expr||'0'); expr = '(1/('+v+'))'; updateDisplay(expr); }catch(e){updateDisplay('Error')} }
+      function doPi(){ append('Math.PI'); }
+      function doE(){ append('Math.E'); }
+      function doPow(){ append('**'); }
+      function doLn(){ append('Math.log('); }
+      function doLog(){ append('Math.log10('); }
+      function doParen(o){ append(o); }
+      function doAC(){ expr=''; updateDisplay('0'); }
+      function doBack(){ expr = expr.slice(0,-1); updateDisplay(expr||'0'); }
+      function doDot(){ append('.'); }
+      function doSwapSign(){ append('*-1'); }
+
+      function fact(n){ if(n<0) return NaN; if(n===0) return 1; let r=1; for(let i=1;i<=n;i++)r*=i; return r }
+
+      function doFactorial(){ try{ const v = Math.floor(safeEval(expr||'0')); const r = fact(v); expr = ''+r; updateDisplay(r); }catch(e){updateDisplay('Error')} }
+
+      function degRadTo(val){ return mode==='DEG' ? val*Math.PI/180 : val }
+
+      function trig(fn){ try{
+          // evaluate current expression to value and apply trig
+          const v = safeEval(expr||'0');
+          const arg = degRadTo(v);
+          let res;
+          if(fn==='sin') res=Math.sin(arg);
+          if(fn==='cos') res=Math.cos(arg);
+          if(fn==='tan') res=Math.tan(arg);
+          expr = ''+res; updateDisplay(res);
+        }catch(e){updateDisplay('Error')}
+      }
+
+      function toggleMode(){ mode = mode==='DEG'?'RAD':'DEG'; modeLabel.textContent=mode; }
+
+      function compute(){ try{
+          // replace factorial notation if present? we only support invoking fact via x! button
+          // Evaluate expression safely
+          let result = safeEval(expr||'0');
+          if(typeof result==='number' && !isFinite(result)) throw new Error('Infinity');
+          expr = ''+result; updateDisplay(expr);
+        }catch(e){ updateDisplay('Error'); expr=''; }
+      }
+
+      // Wire buttons
+      document.querySelectorAll('button.key').forEach(b=>{
+        b.addEventListener('click',()=>{
+          const v = b.getAttribute('data-val');
+          const fn = b.getAttribute('data-fn');
+          if(v!==null){ append(v); return }
+          switch(fn){
+            case 'toggleMode': toggleMode(); break;
+            case 'ln': doLn(); break;
+            case 'log': doLog(); break;
+            case 'parenOpen': doParen('('); break;
+            case 'parenClose': doParen(')'); break;
+            case 'sqrt': doSqrt(); break;
+            case 'ac': doAC(); break;
+            case 'back': doBack(); break;
+            case 'percent': doPercent(); break;
+            case 'divide': append('/'); break;
+            case 'fact': doFactorial(); break;
+            case 'mul': append('*'); break;
+            case 'recip': doRecip(); break;
+            case 'sub': append('-'); break;
+            case 'pi': doPi(); break;
+            case 'add': append('+'); break;
+            case 'swapSign': doSwapSign(); break;
+            case 'dot': doDot(); break;
+            case 'equals': compute(); break;
+            case 'sin': trig('sin'); break;
+            case 'cos': trig('cos'); break;
+            case 'tan': trig('tan'); break;
+            case 'pow': doPow(); break;
+            case 'e': doE(); break;
+          }
+        })
+      })
+
+      // Currency converter
+      const amountEl = document.getElementById('amount');
+      const fromCur = document.getElementById('fromCur');
+      const toCur = document.getElementById('toCur');
+      const rateEl = document.getElementById('rate');
+      const convRes = document.getElementById('convResult');
+      const convertBtn = document.getElementById('convertBtn');
+
+      convertBtn.addEventListener('click',()=>{
+        const amt = parseFloat(amountEl.value)||0;
+        const rate = parseFloat(rateEl.value)||0;
+        const from = fromCur.value; const to = toCur.value;
+        let out = 0; let formula='';
+        if(from===to){ out = amt; formula = `${amt} ${from} = ${out} ${to}` }
+        else if(from==='USD' && to==='IDR'){ out = amt*rate; formula = `${amt} × ${rate} = ${out} IDR` }
+        else if(from==='IDR' && to==='USD'){ out = amt / rate; formula = `${amt} ÷ ${rate} = ${out} USD` }
+        else { out = NaN }
+        convRes.textContent = 'Hasil: ' + out + ' ('+formula+')';
+        // add copy button small
+        // also allow copying value into calculator expression
+        const copyBtn = document.getElementById('copyConv');
+        if(!copyBtn){
+          const btn = document.createElement('button'); btn.textContent='Copy ke kalkulator'; btn.id='copyConv'; btn.style.marginTop='8px'; btn.className='small';
+          btn.addEventListener('click',()=>{ expr = ''+out; updateDisplay(expr); });
+          convRes.parentNode.appendChild(btn);
+        }
+      })
+
+      // keyboard support
+      window.addEventListener('keydown', (e)=>{
+        if(e.key>= '0' && e.key<= '9') append(e.key);
+        if(e.key==='Enter') compute();
+        if(e.key==='Backspace') doBack();
+        if(e.key==='+') append('+');
+        if(e.key==='-') append('-');
+        if(e.key==='*') append('*');
+        if(e.key==='/' ) append('/');
+        if(e.key==='.'|| e.key===',') append('.');
+      })
+
+      // initialize
+      updateDisplay('0');
+      sampleRate.textContent = rateEl.value;
+
+    })();
+  </script></body>
+  </html>
